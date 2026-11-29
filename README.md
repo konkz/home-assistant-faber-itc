@@ -1,6 +1,6 @@
 [English description below](#-faber-itc-for-home-assistant-1)
 
-# <img src="https://raw.githubusercontent.com/konkz/home-assistant-faber-itc/main/icon.png" width="32" height="32" align="middle"> Faber ITC for Home Assistant
+# <img src="https://raw.githubusercontent.com/konkz/home-assistant-faber-itc/main/icon.png" width="26" height="26"> Faber ITC for Home Assistant
 
 Steuere deinen Faber Kamin **komplett lokal** über Home Assistant – schnell, zuverlässig und ohne Cloud. Die Integration verbindet sich direkt über TCP (Port 58779) mit dem ITC-Controller im Netzwerk.
 
@@ -259,7 +259,7 @@ Kamine sind sicherheitsrelevante Geräte. Diese Integration basiert auf Reverse-
 
 ---
 
-# <img src="https://raw.githubusercontent.com/konkz/home-assistant-faber-itc/main/icon.png" width="32" height="32" align="middle"> Faber ITC for Home Assistant
+# <img src="https://raw.githubusercontent.com/konkz/home-assistant-faber-itc/main/icon.png" width="26" height="26"> Faber ITC for Home Assistant
 
 Control your Faber fireplace **fully locally** via Home Assistant – fast, reliable, no cloud. The integration talks directly to the ITC controller via TCP (port 58779).
 
