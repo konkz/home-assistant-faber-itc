@@ -347,9 +347,9 @@ class FaberItcCard extends HTMLElement {
     this._el.knob.setAttribute("cy", ky);
     this._el.svg.classList.toggle("off", snapped === 0);
     this._el.labels.forEach((l) => l.classList.toggle("active", Number(l.dataset.v) === snapped));
-    this._el.labels.forEach((l) => { if (l.dataset.v === "0") l.textContent = zeroOff ? t.off : t.pilot; });
     const t = this._t;
     const zeroOff = this._state("flame")?.attributes?.zero_is_off !== false;
+    this._el.labels.forEach((l) => { if (l.dataset.v === "0") l.textContent = zeroOff ? t.off : t.pilot; });
     let text = snapped === 0 ? t.off : `${snapped} %`;
     let sub = t.flameHeight;
     if (snapped === 0 && burning && this._drag == null && !this._pendingFlame) { text = t.pilot; sub = "0 %"; }
