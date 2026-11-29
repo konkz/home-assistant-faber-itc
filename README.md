@@ -1,54 +1,63 @@
-[English Description Below](#-faber-itc-for-home-assistant-1)
+[English description below](#english)
 
-# <img src="https://raw.githubusercontent.com/konkz/home-assistant-faber-itc/main/icon.png" width="32" height="32" align="center"> Faber ITC for Home Assistant
+<a id="deutsch"></a>
+# <img src="https://raw.githubusercontent.com/konkz/home-assistant-faber-itc/main/icon.png" width="32" height="32" align="center"> Faber ITC / e-MatriX für Home Assistant
 
-Steuere deinen Faber Gaskamin lokal über Home Assistant. Diese Integration verbindet sich direkt mit dem Faber ITC Controller in deinem Netzwerk – schnell, zuverlässig und ohne Cloud.
+Steuere deinen Faber Kamin **komplett lokal** über Home Assistant – schnell, zuverlässig und ohne Cloud. Die Integration verbindet sich direkt über TCP (Port 58779) mit dem ITC-Controller im Netzwerk.
+
+**Kompatibel mit:**
+- 🔥 **Faber Gaskamine** mit ITC-Steuerung
+- ⚡ **Faber e-MatriX Elektrokamine** – von der Community bestätigt ([#1](https://github.com/konkz/home-assistant-faber-itc/issues/1), danke @daan04)
 
 ---
 
-### 🚀 Features
+### ✨ Funktionen
 - **Auto-Discovery:** Der Controller wird automatisch im Netzwerk gefunden.
-- **Power & Status:** Kamin an-/ausschalten inkl. Anzeige des Zündvorgangs.
-- **Flammensteuerung:** 5 Stufen inkl. permanenter **Zündflamme** (Pilot flame) und Wechsel zwischen schmalem/breitem Brenner.
-- **Temperatur:** Aktuelle Raumtemperatur direkt vom Controller auslesen.
-- **Flammenhöhe in Prozent:** `number`-Entität (0–100 % in 25-%-Schritten). 0 % schaltet den Kamin aus; ist er aus, zündet er und stellt danach die gewählte Höhe ein.
-- **Flammenbreite:** `select`-Entität Schmal/Breit.
-- **Thermostat:** `climate`-Entität, regelt die Flammenhöhe nach der Raumtemperatur des Controllers. Sie zündet und löscht den Kamin nie selbst und schaltet sich ab, sobald jemand die Flamme von Hand verstellt.
-- **Langsame Rückmeldungen:** Der Controller meldet einen neuen Zustand erst nach einigen Sekunden (Zünden/Ausgehen ca. 40 s). Bis dahin zeigt HA „Zündet …“/„Geht aus …“ bzw. den gewählten Wert, statt zurückzuspringen.
-- **Eigene Karte:** `custom:faber-itc-card` mit Drehregler für die Flammenhöhe (siehe unten).
-- **Lokal:** Kommunikation erfolgt direkt über TCP (Port 58779).
+- **Ein/Aus:** Kamin schalten inkl. Anzeige von Zünd- und Abschaltvorgang.
+- **Flammensteuerung:** 5 Stufen inkl. permanenter Zündflamme, Brenner schmal/breit.
+- **Flammenhöhe in Prozent:** `number`-Entität (0–100 % in 25-%-Schritten). 0 % = aus; bei ausgeschaltetem Kamin zündet er und stellt die Höhe danach ein.
+- **Thermostat:** `climate`-Entität, regelt die Flammenhöhe nach der Raumtemperatur. Sie zündet und löscht den Kamin nie selbst und tritt zurück, sobald jemand die Flamme von Hand verstellt.
+- **Träges Feedback abgefangen:** Der Controller meldet neue Zustände erst nach bis zu 40 s – die UI zeigt „Zündet …“ / „Geht aus …“ bzw. den angeforderten Wert statt zurückzuspringen.
+- **Eigene Karte:** `custom:faber-itc-card` mit Drehregler (siehe unten).
 
 ---
 
 ### 📦 Installation
 
-#### HACS (Empfohlen)
-Füge diese URL als **Custom Repository** hinzu: `https://github.com/konkz/home-assistant-faber-itc` (Kategorie: Integration). Danach einfach installieren und HA neu starten.
+**Home Assistant Marketplace (empfohlen):** Der Marketplace ist der Nachfolger von HACS. Füge dort als benutzerdefiniertes Repository hinzu:
 
-#### Manuell
-Kopiere den Ordner `custom_components/faber_itc` in dein HA-Verzeichnis und starte neu.
+```
+https://github.com/konkz/home-assistant-faber-itc
+```
+Kategorie: **Integration** → installieren → Home Assistant neu starten.
 
----
-
-### ⚙️ Konfiguration
-1. Gehe zu **Einstellungen > Geräte & Dienste**.
-2. Suche nach **Faber ITC** (oder warte auf die automatische Entdeckung).
-3. Bestätige die Einrichtung – fertig!
+**Manuell:** Ordner `custom_components/faber_itc` in dein HA-Verzeichnis kopieren und neu starten.
 
 ---
 
-### ⚠️ Disclaimer
-**Sicherheit geht vor:** Gasgeräte sind sensibel. Diese Integration basiert auf Reverse Engineering und ist nicht offiziell. Die Nutzung erfolgt auf eigene Gefahr. Lass deinen Kamin nie unbeaufsichtigt brennen.
+### ⚙️ Einrichtung
+1. **Einstellungen → Geräte & Dienste** öffnen.
+2. Die Integration wird automatisch gefunden – oder „Hinzufügen“ → **Faber ITC** suchen.
+3. Bestätigen, fertig. ✅
 
 ---
-*Getestet mit Aspect Premium RD L (M4435200)*
+
+### 🧩 Entitäten
+
+| Plattform | Entität(en) | Zweck |
+|---|---|---|
+| `switch` | Kamin, Zündflamme, Stufe 1–4, Schmal, Breit | Schalten |
+| `number` | Flammenhöhe | 0–100 % in 25-%-Schritten |
+| `select` | Flammenbreite | Schmal / Breit |
+| `climate` | Thermostat | Regelt Flammenhöhe nach Raumtemperatur |
+| `sensor` | Raumtemperatur, Installer-Info | Status |
 
 ---
 
 ### 🔥 Kamin-Karte
-Die Integration bringt eine eigene Karte mit: Drehregler für die Flammenhöhe, Schmal/Breit, Ein/Aus (gedrückt halten) und Thermostat. Die Texte erscheinen auf Deutsch oder Englisch, je nach HA-Sprache.
+Die Integration bringt eine eigene Karte mit: Drehregler für die Flammenhöhe, Schmal/Breit, Ein/Aus (gedrückt halten) und Thermostat – auf Deutsch oder Englisch, je nach HA-Sprache. Solange der Kamin aus ist, ist der Drehregler gesperrt (kein versehentliches Zünden).
 
-Die Ressource wird beim Einrichten der Integration **automatisch registriert** – kein manueller Schritt nötig. Nur wenn Lovelace im YAML-Modus läuft, bitte ergänzen:
+Die Karte wird beim Einrichten **automatisch als Ressource registriert**. Nur bei Lovelace im YAML-Modus bitte ergänzen:
 
 ```yaml
 lovelace:
@@ -57,7 +66,7 @@ lovelace:
       type: module
 ```
 
-1. Karte hinzufügen:
+Karte hinzufügen:
 
 ```yaml
 type: custom:faber-itc-card
@@ -68,8 +77,11 @@ type: custom:faber-itc-card
 
 ---
 
-### 🎨 Dashboard (Empfehlung)
-Für ein optimales Erlebnis mit der **Tile Card** (HA 2023.6+), kannst du folgendes YAML nutzen. Ersetze `<YOUR_DEVICE_ID>` durch die tatsächliche ID deines Kamins (z.B. `fireplace`).
+### 🎨 Tile-Dashboard (optional)
+Wer lieber die Standard-Tile-Card nutzt, findet hier ein komplettes Dashboard-Beispiel (Geräte-ID ersetzen):
+
+<details>
+<summary>Dashboard-YAML anzeigen</summary>
 
 ```yaml
 type: vertical-stack
@@ -232,58 +244,75 @@ cards:
     features_position: bottom
 ```
 
-<br>
-<br>
-
-# <img src="https://raw.githubusercontent.com/konkz/home-assistant-faber-itc/main/icon.png" width="32" height="32" align="center"> Faber ITC for Home Assistant
-
-Control your Faber gas fireplace locally via Home Assistant. This integration connects directly to the Faber ITC controller in your network – fast, reliable, and cloud-free.
+</details>
 
 ---
 
-### 🚀 Features
-- **Auto-Discovery:** Controller is automatically found on your network.
-- **Power & Status:** Turn fireplace on/off including ignition status.
-- **Flame Control:** 5 levels including permanent **Pilot flame** and toggle between narrow/wide burners.
-- **Temperature:** Read current room temperature directly from the controller.
-- **Flame height in percent:** `number` entity (0–100 % in 25 % steps). 0 % turns the fireplace off; if it is off, it ignites and then sets the chosen height.
-- **Flame width:** `select` entity narrow/wide.
-- **Thermostat:** `climate` entity that adjusts the flame height to the controller's room temperature. It never ignites or turns off the fireplace and switches itself off as soon as someone changes the flame by hand.
-- **Slow feedback:** The controller reports a new state only after a few seconds (ignition/turning off about 40 s). Until then HA shows "Igniting …"/"Turning off …" or the chosen value instead of jumping back.
-- **Custom card:** `custom:faber-itc-card` with a dial for the flame height (see below).
-- **Local:** Communication via direct TCP (Port 58779).
+### ⚠️ Sicherheit
+Kamine sind sicherheitsrelevante Geräte. Diese Integration basiert auf Reverse-Engineering und ist inoffiziell – Nutzung auf eigene Gefahr. Lass den Kamin nie unbeaufsichtigt brennen.
+
+*Getestet mit: Faber Aspect Premium RD L (M4435200) · Faber e-MatriX (Community-Bestätigung)*
+
+---
+
+<a id="english"></a>
+# <img src="https://raw.githubusercontent.com/konkz/home-assistant-faber-itc/main/icon.png" width="32" height="32" align="center"> Faber ITC / e-MatriX for Home Assistant
+
+Control your Faber fireplace **fully locally** via Home Assistant – fast, reliable, no cloud. The integration talks directly to the ITC controller via TCP (port 58779).
+
+**Compatible with:**
+- 🔥 **Faber gas fireplaces** with ITC control
+- ⚡ **Faber e-MatriX electric fireplaces** – confirmed by the community ([#1](https://github.com/konkz/home-assistant-faber-itc/issues/1), thanks @daan04)
+
+---
+
+### ✨ Features
+- **Auto-discovery:** the controller is found automatically on your network.
+- **On/off:** switch the fireplace incl. ignition / shutdown status.
+- **Flame control:** 5 levels incl. permanent pilot flame, burner narrow/wide.
+- **Flame height in percent:** `number` entity (0–100 % in 25 % steps). 0 % = off; an off fireplace ignites and then applies the chosen height.
+- **Thermostat:** `climate` entity regulating flame height by room temperature. It never ignites or turns off the fireplace by itself and steps back when someone changes the flame manually.
+- **Slow feedback handled:** the controller reports new states only after up to 40 s – the UI shows "Igniting …" / "Turning off …" or the requested value instead of jumping back.
+- **Custom card:** `custom:faber-itc-card` with a dial (see below).
 
 ---
 
 ### 📦 Installation
 
-#### HACS (Recommended)
-Add this URL as a **Custom Repository**: `https://github.com/konkz/home-assistant-faber-itc` (Category: Integration). Then install and restart HA.
+**Home Assistant Marketplace (recommended):** the Marketplace is the successor of HACS. Add the repo as a custom repository:
 
-#### Manual
-Copy the `custom_components/faber_itc` folder to your HA directory and restart.
+```
+https://github.com/konkz/home-assistant-faber-itc
+```
+Category: **Integration** → download → restart Home Assistant.
 
----
-
-### ⚙️ Configuration
-1. Go to **Settings > Devices & Services**.
-2. Search for **Faber ITC** (or wait for automatic discovery).
-3. Confirm the setup – that's it!
+**Manual:** copy the `custom_components/faber_itc` folder into your HA directory and restart.
 
 ---
 
-### ⚠️ Disclaimer
-**Safety first:** Gas appliances are sensitive. This integration is based on reverse engineering and is unofficial. Use at your own risk. Never leave your fireplace burning unattended.
+### ⚙️ Setup
+1. Open **Settings → Devices & Services**.
+2. The integration is discovered automatically – or "Add" → search **Faber ITC**.
+3. Confirm, done. ✅
 
 ---
-*Tested with Aspect Premium RD L (M4435200)*
+
+### 🧩 Entities
+
+| Platform | Entity | Purpose |
+|---|---|---|
+| `switch` | Fireplace, pilot flame, level 1–4, narrow, wide | Switching |
+| `number` | Flame height | 0–100 % in 25 % steps |
+| `select` | Flame width | Narrow / wide |
+| `climate` | Thermostat | Regulates flame height by room temperature |
+| `sensor` | Room temperature, installer info | Status |
 
 ---
 
 ### 🔥 Fireplace card
-The integration ships its own card: a dial for the flame height, narrow/wide, on/off (press and hold) and the thermostat. Texts are shown in German or English, depending on the HA language.
+The integration ships its own card: dial for flame height, narrow/wide, on/off (press and hold) and thermostat – German or English depending on your HA language. While the fireplace is off, the dial is locked (no accidental ignition).
 
-The resource is **registered automatically** when the integration is set up – no manual step needed. Only if Lovelace runs in YAML mode, add it manually:
+The card is **registered automatically as a resource** during setup. Only if Lovelace runs in YAML mode, add it manually:
 
 ```yaml
 lovelace:
@@ -292,7 +321,7 @@ lovelace:
       type: module
 ```
 
-1. Add the card:
+Add the card:
 
 ```yaml
 type: custom:faber-itc-card
@@ -303,8 +332,11 @@ type: custom:faber-itc-card
 
 ---
 
-### 🎨 Dashboard (Recommended)
-For the best experience using the **Tile Card** (HA 2023.6+), you can use this YAML. Replace `<YOUR_DEVICE_ID>` with the actual ID of your fireplace (e.g., `fireplace`).
+### 🎨 Tile dashboard (optional)
+If you prefer the standard tile card, here is a complete dashboard example (replace the device ID):
+
+<details>
+<summary>Show dashboard YAML</summary>
 
 ```yaml
 type: vertical-stack
@@ -466,3 +498,12 @@ cards:
         hours_to_show: 8
     features_position: bottom
 ```
+
+</details>
+
+---
+
+### ⚠️ Safety
+Fireplaces are safety-relevant appliances. This integration is based on reverse engineering and unofficial – use at your own risk. Never leave a burning fireplace unattended.
+
+*Tested with: Faber Aspect Premium RD L (M4435200) · Faber e-MatriX (community confirmed)*
