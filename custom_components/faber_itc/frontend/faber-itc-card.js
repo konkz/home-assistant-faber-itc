@@ -11,7 +11,7 @@ const STRINGS = {
     unavailable: "Nicht erreichbar", igniting: "Zündet …", shuttingDown: "Geht aus …",
     burningPilot: "Brennt mit Zündflamme", burning: "Brennt", fireplace: "Kamin",
     slow: "Der Kamin braucht etwa 40 Sekunden, bis er den neuen Zustand meldet.",
-    thermoOff: "Aus – Flamme wird von Hand gestellt", thermoWaiting: "Regelt, sobald der Kamin brennt",
+    thermoOff: "Aus – von Hand gestellt", thermoWaiting: "Regelt, sobald der Kamin brennt",
     thermoHeating: "Heizt auf", thermoIdle: "Ziel erreicht – Zündflamme", thermoIdleOff: "Ziel erreicht – Flamme aus", thermoActive: "Aktiv",
     missing: "Keine Faber-ITC-Entitäten gefunden.",
   },
@@ -22,7 +22,7 @@ const STRINGS = {
     unavailable: "Unavailable", igniting: "Igniting …", shuttingDown: "Turning off …",
     burningPilot: "Burning with pilot flame", burning: "Burning", fireplace: "Fireplace",
     slow: "The fireplace takes about 40 seconds to report its new state.",
-    thermoOff: "Off – flame is set by hand", thermoWaiting: "Regulates once the fireplace burns",
+    thermoOff: "Off – set by hand", thermoWaiting: "Regulates once the fireplace burns",
     thermoHeating: "Heating", thermoIdle: "Target reached – pilot flame", thermoIdleOff: "Target reached – flame off", thermoActive: "Active",
     missing: "No Faber ITC entities found.",
   },
@@ -60,7 +60,7 @@ class FaberItcCard extends HTMLElement {
   static getStubConfig() { return {}; }
   setConfig(config) { this.config = config || {}; }
   getCardSize() { return 7; }
-  getGridOptions() { return { columns: 6, min_columns: 6, rows: "auto" }; }
+  getGridOptions() { return { columns: 12, min_columns: 6, rows: "auto" }; }
 
   set hass(hass) {
     this._hass = hass;
@@ -95,7 +95,7 @@ class FaberItcCard extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         :host { --fire: #ff6a2b; --fire-2: #ffb347; --muted: var(--secondary-text-color); }
-        ha-card { padding: 18px 18px 16px; overflow: hidden; }
+        ha-card { padding: 18px 18px 16px; overflow: hidden; container-type: inline-size; container-name: faber-card; }
         .head { display: flex; align-items: center; gap: 12px; }
         .badge { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--secondary-background-color); color: var(--muted); transition: background .3s, color .3s, box-shadow .3s; flex: none; }
         .burning .badge { background: rgba(255, 106, 43, .16); color: var(--fire); box-shadow: 0 0 18px rgba(255, 106, 43, .35); }
@@ -127,7 +127,7 @@ class FaberItcCard extends HTMLElement {
         @keyframes spin { to { transform: rotate(360deg); } }
         .seg button.wait { animation: pulse 1.2s ease-in-out infinite; }
           .seg button:disabled { opacity: .45; }
-        .row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+        .row { display: flex; align-items: center; gap: 10px; width: min(100%, 280px); margin: 14px auto 0; }
         .seg { flex: 1; display: grid; grid-template-columns: 1fr 1fr; background: var(--secondary-background-color); border-radius: 12px; padding: 3px; }
         .seg button { border: 0; background: transparent; color: var(--primary-text-color); font: inherit; font-size: 14px; padding: 9px 0; border-radius: 9px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .seg button.on { background: var(--card-background-color, #fff); box-shadow: 0 1px 4px rgba(0,0,0,.18); color: var(--fire); font-weight: 600; }
@@ -152,6 +152,18 @@ class FaberItcCard extends HTMLElement {
         .thermo-switch[aria-checked="true"]::after { transform: translateX(20px); }
         .error { color: var(--error-color, #db4437); font-size: 12px; margin-top: 8px; min-height: 0; }
         .missing { padding: 16px; color: var(--muted); }
+        @container faber-card (max-width: 265px) {
+          .row { flex-direction: column; align-items: stretch; }
+          .row .power { align-self: center; }
+          .row .seg { width: 100%; }
+          .thermo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon info switch" "target target target"; row-gap: 8px; align-items: center; }
+          .thermo > ha-icon { grid-area: icon; }
+          .thermo .info { grid-area: info; }
+          .thermo .target { grid-area: target; justify-content: center; }
+          .thermo .thermo-switch { grid-area: switch; }
+          .target b { white-space: nowrap; }
+        }
+        .thermo[hidden] { display: none; }
       </style>
       <ha-card>
         <div class="card">
@@ -376,6 +388,7 @@ class FaberItcCard extends HTMLElement {
     const power = this._state("power");
     const status = this._status();
     const burning = status === "on" || status === "igniting";
+    const zeroOff = this._state("flame")?.attributes?.zero_is_off !== false;
     const busy = status === "igniting" || status === "shutting_down";
     const unavailable = !power || power.state === "unavailable";
     this._el.card.classList.toggle("burning", burning);
