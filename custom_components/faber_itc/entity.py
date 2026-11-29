@@ -6,6 +6,8 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
     CONF_SENDER_ID,
+    CONF_ZERO_IS_OFF,
+    DEFAULT_ZERO_IS_OFF,
     DOMAIN,
     STATE_IGNITING,
     STATE_OFF,
@@ -89,16 +91,39 @@ class FaberEntity(CoordinatorEntity):
             coordinator.async_end_power()
             raise
 
-    async def _set_flame(self, flame: int, zero_is_off: bool = True):
+    def _zero_is_off(self) -> bool:
+        """What flame height 0 % means (user option, per fireplace)."""
+        return bool(
+            self._entry.options.get(CONF_ZERO_IS_OFF, DEFAULT_ZERO_IS_OFF)
+        )
+
+    async def _set_flame(self, flame: int, zero_is_off: bool | None = None):
         """Set the flame height of a burning fireplace, ignite it if needed.
 
-        0 turns the fireplace off ("off is off"), unless `zero_is_off` is False
-        (then 0 is the pilot flame).
+        What 0 % means depends on the option: with `zero_is_off` (the
+        default) 0 turns the fireplace off; with `zero_is_off=False`
+        0 is the pilot flame - the fireplace stays on and the pilot
+        keeps burning (gas fireplaces only).
         """
+        if zero_is_off is None:
+            zero_is_off = self._zero_is_off()
         coordinator = self.coordinator
         coordinator.async_manual_flame_change()
-        if flame == 0 and zero_is_off:
-            await self._set_power(False)
+        if flame == 0:
+            if zero_is_off:
+                await self._set_power(False)
+                return
+            # Pilot mode: never turn off or ignite via flame height
+            if coordinator.power_transition == STATE_ON:
+                # Still igniting: settle on the pilot flame once burning
+                coordinator.pending_flame = 0
+                coordinator.async_set_expected_state({"flame_height": 0})
+                return
+            if not self.fireplace_burning:
+                return
+            await self._send(
+                {"flame_height": 0}, lambda: self._client.set_flame_height(0)
+            )
             return
         if coordinator.power_transition == STATE_ON:
             # Still igniting: the height is sent once the fireplace burns

@@ -1,11 +1,48 @@
 import voluptuous as vol
 from homeassistant import config_entries
-from .const import DOMAIN, CONF_HOST, CONF_NAME, CONF_SENDER_ID, DEFAULT_PORT
+from homeassistant.config_entries import OptionsFlowWithReload
+from homeassistant.core import callback
+from .const import (
+    CONF_HOST,
+    CONF_NAME,
+    CONF_SENDER_ID,
+    CONF_ZERO_IS_OFF,
+    DEFAULT_PORT,
+    DEFAULT_ZERO_IS_OFF,
+    DOMAIN,
+)
 from .client import FaberITCClient
 from .discovery import async_discover_devices
 
 class FaberITCConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: config_entries.ConfigEntry) -> "FaberITCOptionsFlow":
+        """Create the options flow."""
+        return FaberITCOptionsFlow()
+
+
+class FaberITCOptionsFlow(OptionsFlowWithReload):
+    """Handle options: what flame height 0 % means."""
+
+    async def async_step_init(self, user_input=None):
+        """Manage the options."""
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_ZERO_IS_OFF,
+                    default=self.config_entry.options.get(
+                        CONF_ZERO_IS_OFF, DEFAULT_ZERO_IS_OFF
+                    ),
+                ): bool,
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)
 
     def __init__(self):
         self._discovered_devices = {} # ip -> {name, sender_id}

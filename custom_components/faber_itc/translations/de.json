@@ -109,5 +109,17 @@
     "shutting_down": {
       "message": "Der Kamin geht gerade aus. Bitte warten, bis er aus ist."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "zero_is_off": {
+            "name": "0 % schaltet den Kamin aus",
+            "description": "Leget fest, was Flammenhöhe 0 % bedeutet. An (Standard): 0 % schaltet den Kamin komplett aus – passend für Elektro-Kamine (z. B. Dimplex/Faber e-MatriX), die keine Zündflamme haben. Aus: 0 % lässt die Zündflamme brennen, der Kamin bleibt an – passend für Gas-Kamine. Gilt für die Flammenhöhen-Entität, Szenen und Automationen."
+          }
+        }
+      }
+    }
   }
 }

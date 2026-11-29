@@ -2,6 +2,6 @@
   "name": "Faber ITC Fireplace",
   "render_readme": true,
   "country": "DE",
-  "homeassistant": "2025.12.0",
+  "homeassistant": "2026.11.0",
   "iot_class": "local_polling"
 }

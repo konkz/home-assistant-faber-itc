@@ -4,6 +4,8 @@ UDP_PORT = 59779
 CONF_HOST = "host"
 CONF_NAME = "name"
 CONF_SENDER_ID = "sender_id"
+CONF_ZERO_IS_OFF = "zero_is_off"
+DEFAULT_ZERO_IS_OFF = True  # 0 % turns the fireplace off (electric-safe default)
 
 # Protocol Markers
 MAGIC_START = b"\xA1\xA2\xA3\xA4"

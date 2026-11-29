@@ -6,6 +6,8 @@ Steuere deinen Faber Kamin **komplett lokal** über Home Assistant – schnell, 
 
 Kompatibel mit allen Kaminen mit der **Faber ITC-Steuereinheit** – das sind **Gaskamine** (z. B. Faber Aspect Premium) ebenso wie die **e-MatriX-Elektrokamine** (von der Community bestätigt ([#1](https://github.com/konkz/home-assistant-faber-itc/issues/1), danke @daan04):
 
+> **Hinweis zur Marke Faber:** Die Marke Faber wurde eingestellt – Faber-Produkte werden nicht mehr hergestellt (faberfires.com). Der Faber e-MatriX wird als **Dimplex e-MatriX** unter der Marke Dimplex weitergeführt. Ob die Integration mit den Nachfolgegeräten funktioniert, ist **nicht geprüft** – eine Weiterentwicklung dafür sollte in einem eigenen Repo durch Community-Mitglieder mit dem entsprechenden Gerät erfolgen.
+
 ---
 
 ### ✨ Funktionen
@@ -20,6 +22,8 @@ Kompatibel mit allen Kaminen mit der **Faber ITC-Steuereinheit** – das sind **
 ---
 
 ### 📦 Installation
+
+> Benötigt Home Assistant **2026.11 oder neuer**.
 
 **Home Assistant Marketplace** (ab Home Assistant 2026.11; ersetzt HACS): Das Repo ist nicht im Katalog, daher einmalig als eigenes Repository hinzufügen:
 
@@ -46,6 +50,17 @@ https://github.com/konkz/home-assistant-faber-itc
 
 ---
 
+### 🎛️ Optionen
+
+Unter **Einstellungen > Geräte & Dienste > Faber ITC > Konfigurieren**:
+
+- **„0 % schaltet den Kamin aus“** (Standard **an**): Flammenhöhe 0 % schaltet den Kamin komplett aus – passend für Elektro-Kamine (z. B. e-MatriX), die keine Zündflamme haben.
+- Aus: 0 % lässt die **Zündflamme brennen**, der Kamin bleibt an – passend für Gas-Kamine (gilt auch, wenn der Thermostat herunterregelt).
+
+Gilt für die Flammenhöhen-Entität, Szenen und Automationen.
+
+---
+
 ### 🧩 Entitäten
 
 | Plattform | Entität(en) | Zweck |
@@ -55,6 +70,8 @@ https://github.com/konkz/home-assistant-faber-itc
 | `select` | Flammenbreite | Schmal / Breit |
 | `climate` | Thermostat | Regelt Flammenhöhe nach Raumtemperatur |
 | `sensor` | Raumtemperatur, Installer-Info | Status |
+
+> *Level-, Pilot- und Schmal/Breit-Schalter bleiben für bestehende Automationen verfügbar, sind aber standardmäßig deaktiviert – die Flammenhöhen- und Flammenbreite-Entitäten decken sie ab. Aktivierbar in der Geräteansicht.*
 
 ---
 
@@ -265,6 +282,8 @@ Control your Faber fireplace **fully locally** via Home Assistant – fast, reli
 
 Compatible with every fireplace using the **Faber ITC control unit** – that includes **gas fireplaces** (e.g. the Faber Aspect Premium) as well as **e-MatriX electric fireplaces** (confirmed by the community ([#1](https://github.com/konkz/home-assistant-faber-itc/issues/1), thanks @daan04):
 
+> **Note on the Faber brand:** The Faber brand has been discontinued – Faber products are no longer manufactured (faberfires.com). The Faber e-MatriX continues as **Dimplex e-MatriX** under the Dimplex brand. Whether the integration works with the successor devices is **unverified** – further development for them should happen in a separate repository by community members who own one.
+
 ---
 
 ### ✨ Features
@@ -279,6 +298,8 @@ Compatible with every fireplace using the **Faber ITC control unit** – that in
 ---
 
 ### 📦 Installation
+
+> Requires Home Assistant **2026.11 or newer**.
 
 **Home Assistant Marketplace** (Home Assistant 2026.11+; replaces HACS): the repo is not in the catalog, so add it once as a custom repository:
 
@@ -305,6 +326,17 @@ https://github.com/konkz/home-assistant-faber-itc
 
 ---
 
+### 🎛️ Options
+
+Under **Settings > Devices & Services > Faber ITC > Configure**:
+
+- **"0 % turns the fireplace off"** (default **on**): flame height 0 % turns the fireplace completely off – correct for electric fireplaces (e.g. e-MatriX), which have no pilot flame.
+- Off: 0 % keeps the **pilot flame** burning and the fireplace stays on – for gas fireplaces (also applies when the thermostat modulates down).
+
+Applies to the flame height entity, scenes and automations.
+
+---
+
 ### 🧩 Entities
 
 | Platform | Entity | Purpose |
@@ -314,6 +346,8 @@ https://github.com/konkz/home-assistant-faber-itc
 | `select` | Flame width | Narrow / wide |
 | `climate` | Thermostat | Regulates flame height by room temperature |
 | `sensor` | Room temperature, installer info | Status |
+
+> *Level, pilot and narrow/wide switches remain available for existing automations but are disabled by default – the flame height and flame width entities cover them. Enable them in the device view.*
 
 ---
 

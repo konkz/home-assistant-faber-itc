@@ -1,7 +1,7 @@
 import logging
 from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.const import PERCENTAGE
-from .const import DOMAIN, INTENSITY_LEVELS
+from .const import CONF_ZERO_IS_OFF, DEFAULT_ZERO_IS_OFF, DOMAIN, INTENSITY_LEVELS
 from .entity import FaberEntity
 
 _LOGGER = logging.getLogger(__name__)
@@ -53,7 +53,10 @@ class FaberFlameHeightNumber(FaberEntity, NumberEntity):
         coordinator = self.coordinator
         return {
             "pending": coordinator.pending_flame is not None
-            or coordinator.is_pending("flame_height")
+            or coordinator.is_pending("flame_height"),
+            "zero_is_off": bool(
+                self._entry.options.get(CONF_ZERO_IS_OFF, DEFAULT_ZERO_IS_OFF)
+            ),
         }
 
     async def async_set_native_value(self, value: float) -> None:

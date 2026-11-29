@@ -26,18 +26,22 @@ class FakeHttp:
 class FakeConfigEntries:
     def __init__(self):
         self.forwarded = []
+        self._entries = {}
 
     async def async_forward_entry_setups(self, entry, platforms):
         self.forwarded.append(list(platforms))
 
+    def async_get_known_entry(self, entry_id):
+        return self._entries[entry_id]
 
-def _entry():
+
+def _entry(options=None):
     return ConfigEntry(
         data={CONF_HOST: "127.0.0.1"},
         discovery_keys=MappingProxyType({}),
         domain=DOMAIN,
         minor_version=1,
-        options={},
+        options=MappingProxyType(options or {}),
         source="user",
         state=ConfigEntryState.SETUP_IN_PROGRESS,
         subentries_data=None,
@@ -120,6 +124,29 @@ def test_setup_with_controller_loads(tmp_path, monkeypatch):
         finally:
             await hass.data[DOMAIN][entry.entry_id].client.disconnect()
             await fake.stop()
+
+    asyncio.run(scenario())
+
+
+def test_options_flow_stores_zero_is_off(tmp_path):
+    async def scenario():
+        from homeassistant.data_entry_flow import FlowResultType
+        from custom_components.faber_itc.config_flow import FaberITCOptionsFlow
+
+        entry = _entry()
+        hass = await _hass(tmp_path)
+        hass.config_entries._entries = {entry.entry_id: entry}
+
+        flow = FaberITCOptionsFlow()
+        flow.handler = entry.entry_id  # options flows use the entry id as handler
+        flow.hass = hass
+
+        form = await flow.async_step_init(None)
+        assert form["type"] == FlowResultType.FORM
+
+        result = await flow.async_step_init({"zero_is_off": False})
+        assert result["type"] == FlowResultType.CREATE_ENTRY
+        assert result["data"] == {"zero_is_off": False}
 
     asyncio.run(scenario())
 

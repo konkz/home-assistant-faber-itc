@@ -1,6 +1,6 @@
 // Faber ITC fireplace card: flame dial (off / 25-100 %), narrow <> wide, thermostat.
 // Usage: type: custom:faber-itc-card (optional: device_id, name)
-const FABER_CARD_VERSION = "0.6.3";
+const FABER_CARD_VERSION = "0.7.0";
 
 // German for a German UI language, English otherwise
 const STRINGS = {
@@ -12,7 +12,7 @@ const STRINGS = {
     burningPilot: "Brennt mit Zündflamme", burning: "Brennt", fireplace: "Kamin",
     slow: "Der Kamin braucht etwa 40 Sekunden, bis er den neuen Zustand meldet.",
     thermoOff: "Aus – Flamme wird von Hand gestellt", thermoWaiting: "Regelt, sobald der Kamin brennt",
-    thermoHeating: "Heizt auf", thermoIdle: "Ziel erreicht – Zündflamme", thermoActive: "Aktiv",
+    thermoHeating: "Heizt auf", thermoIdle: "Ziel erreicht – Zündflamme", thermoIdleOff: "Ziel erreicht – Flamme aus", thermoActive: "Aktiv",
     missing: "Keine Faber-ITC-Entitäten gefunden.",
   },
   en: {
@@ -23,7 +23,7 @@ const STRINGS = {
     burningPilot: "Burning with pilot flame", burning: "Burning", fireplace: "Fireplace",
     slow: "The fireplace takes about 40 seconds to report its new state.",
     thermoOff: "Off – flame is set by hand", thermoWaiting: "Regulates once the fireplace burns",
-    thermoHeating: "Heating", thermoIdle: "Target reached – pilot flame", thermoActive: "Active",
+    thermoHeating: "Heating", thermoIdle: "Target reached – pilot flame", thermoIdleOff: "Target reached – flame off", thermoActive: "Active",
     missing: "No Faber ITC entities found.",
   },
 };
@@ -126,6 +126,7 @@ class FaberItcCard extends HTMLElement {
         .waiting .spinner { opacity: .85; animation: spin 1.1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
         .seg button.wait { animation: pulse 1.2s ease-in-out infinite; }
+          .seg button:disabled { opacity: .45; }
         .row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
         .seg { flex: 1; display: grid; grid-template-columns: 1fr 1fr; background: var(--secondary-background-color); border-radius: 12px; padding: 3px; }
         .seg button { border: 0; background: transparent; color: var(--primary-text-color); font: inherit; font-size: 14px; padding: 9px 0; border-radius: 9px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
@@ -346,7 +347,9 @@ class FaberItcCard extends HTMLElement {
     this._el.knob.setAttribute("cy", ky);
     this._el.svg.classList.toggle("off", snapped === 0);
     this._el.labels.forEach((l) => l.classList.toggle("active", Number(l.dataset.v) === snapped));
+    this._el.labels.forEach((l) => { if (l.dataset.v === "0") l.textContent = zeroOff ? t.off : t.pilot; });
     const t = this._t;
+    const zeroOff = this._state("flame")?.attributes?.zero_is_off !== false;
     let text = snapped === 0 ? t.off : `${snapped} %`;
     let sub = t.flameHeight;
     if (snapped === 0 && burning && this._drag == null && !this._pendingFlame) { text = t.pilot; sub = "0 %"; }
@@ -355,6 +358,7 @@ class FaberItcCard extends HTMLElement {
     if (waiting) sub = status === "igniting" ? t.waitIgniting : status === "shutting_down" ? t.waitShuttingDown : t.waiting;
     this._el.svg.closest(".dial-wrap").classList.toggle("waiting", waiting);
     this._el.svg.closest(".dial-wrap").classList.toggle("locked", locked);
+    this._el.widths.forEach((b) => { b.disabled = locked; });
     this._el.flameText.textContent = text;
     this._el.flameText.style.fontSize = text.length > 6 ? "24px" : "";
     this._el.flameSub.textContent = sub;
@@ -415,7 +419,7 @@ class FaberItcCard extends HTMLElement {
       this._el.thermoStatus.textContent = !active ? s.thermoOff
         : !burning ? s.thermoWaiting
         : action === "heating" ? s.thermoHeating
-        : action === "idle" ? s.thermoIdle
+        : action === "idle" ? (zeroOff ? s.thermoIdleOff : s.thermoIdle)
         : s.thermoActive;
     }
   }

@@ -64,7 +64,7 @@ class FaberThermostat(FaberEntity, ClimateEntity, RestoreEntity):
         | ClimateEntityFeature.TURN_ON
         | ClimateEntityFeature.TURN_OFF
     )
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_precision = PRECISION_TENTHS
     _attr_target_temperature_step = 0.5
     _attr_min_temp = 15
@@ -75,7 +75,7 @@ class FaberThermostat(FaberEntity, ClimateEntity, RestoreEntity):
         self._attr_unique_id = f"{entry.entry_id}_thermostat"
         self._attr_translation_key = "thermostat"
         self._attr_hvac_mode = HVACMode.OFF
-        self._attr_target_temperature = DEFAULT_TARGET
+        self._attr_native_target_temperature = DEFAULT_TARGET
         self._commanded = None  # flame height last sent by the thermostat
         self._commanded_at = 0.0  # when it was sent (grace for the controller)
         self._next_command_at = 0.0  # no new command before this
@@ -89,7 +89,7 @@ class FaberThermostat(FaberEntity, ClimateEntity, RestoreEntity):
             if last.state in self._attr_hvac_modes:
                 self._attr_hvac_mode = HVACMode(last.state)
             if (target := last.attributes.get(ATTR_TEMPERATURE)) is not None:
-                self._attr_target_temperature = float(target)
+                self._attr_native_target_temperature = float(target)
         self._regulate()
 
     async def async_will_remove_from_hass(self):
@@ -100,7 +100,7 @@ class FaberThermostat(FaberEntity, ClimateEntity, RestoreEntity):
         await super().async_will_remove_from_hass()
 
     @property
-    def current_temperature(self):
+    def native_current_temperature(self):
         if not self.coordinator.data:
             return None
         return self.coordinator.data.get("temp")
@@ -118,7 +118,7 @@ class FaberThermostat(FaberEntity, ClimateEntity, RestoreEntity):
         """A new target never switches the thermostat on or off."""
         if (target := kwargs.get(ATTR_TEMPERATURE)) is None:
             return
-        self._attr_target_temperature = float(target)
+        self._attr_native_target_temperature = float(target)
         self._next_command_at = 0.0  # react to a new target right away
         self._regulate()
         self.async_write_ha_state()
@@ -164,7 +164,7 @@ class FaberThermostat(FaberEntity, ClimateEntity, RestoreEntity):
             self._commanded = None
             return
         temp = data.get("temp")
-        if not temp or self._attr_target_temperature is None:
+        if not temp or self._attr_native_target_temperature is None:
             return
         if self._task and not self._task.done():
             return
@@ -184,7 +184,7 @@ class FaberThermostat(FaberEntity, ClimateEntity, RestoreEntity):
 
         # A command the controller has not reported yet counts as the current height
         current = self._commanded if unconfirmed else flame
-        level = flame_level_for(self._attr_target_temperature - temp, level_of(current))
+        level = flame_level_for(self._attr_native_target_temperature - temp, level_of(current))
         value = INTENSITY_LEVELS[level]
         if value == current:
             self._commanded = value
@@ -192,7 +192,7 @@ class FaberThermostat(FaberEntity, ClimateEntity, RestoreEntity):
         self._commanded = value
         self._commanded_at = now
         self._next_command_at = now + MIN_COMMAND_INTERVAL
-        _LOGGER.debug("Thermostat: %.1f °C, target %.1f °C -> level %s", temp, self._attr_target_temperature, level)
+        _LOGGER.debug("Thermostat: %.1f °C, target %.1f °C -> level %s", temp, self._attr_native_target_temperature, level)
         self._task = self.hass.async_create_task(self._apply(value))
 
     async def _apply(self, value: int):

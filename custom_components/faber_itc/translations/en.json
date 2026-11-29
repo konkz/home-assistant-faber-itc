@@ -109,5 +109,17 @@
     "shutting_down": {
       "message": "The fireplace is going out. Please wait until it is off."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "zero_is_off": {
+            "name": "0 % turns the fireplace off",
+            "description": "Defines what flame height 0 % means. On (default): 0 % turns the fireplace off – correct for electric fireplaces (e.g. Dimplex/Faber e-MatriX), which have no pilot flame. Off: 0 % keeps the pilot flame burning and the fireplace stays on – for gas fireplaces. Applies to the flame height entity, scenes and automations."
+          }
+        }
+      }
+    }
   }
 }

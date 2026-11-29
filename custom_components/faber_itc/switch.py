@@ -78,6 +78,10 @@ class FaberPowerSwitch(FaberBaseSwitch):
 class FaberFlameLevelSwitch(FaberBaseSwitch):
     """Switch representing a specific flame level."""
 
+    # The number entity covers flame levels; these stay available for
+    # existing automations but are disabled by default.
+    _attr_entity_registry_enabled_default = False
+
     def __init__(self, coordinator, entry, level):
         super().__init__(coordinator, entry)
         self._level = level
@@ -133,6 +137,9 @@ class FaberFlameLevelSwitch(FaberBaseSwitch):
             await self._set_power(False)
 
 class FaberBurnerModeSwitch(FaberBaseSwitch):
+    # The select entity covers burner width; these stay available for
+    # existing automations but are disabled by default.
+    _attr_entity_registry_enabled_default = False
     """Switch representing burner width (Narrow/Wide)."""
 
     def __init__(self, coordinator, entry, wide: bool):

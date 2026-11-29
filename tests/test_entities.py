@@ -120,6 +120,54 @@ def test_flame_height_ignites_then_sets_level_and_zero_is_off(tmp_path):
     run(tmp_path, scenario)
 
 
+def test_pilot_mode_zero_keeps_fireplace_on(tmp_path):
+    """zero_is_off=False: 0 % sends the pilot flame, the fireplace stays on."""
+
+    async def scenario(fake, coordinator):
+        entry = _entry(options={"zero_is_off": False})
+        number = FaberFlameHeightNumber(coordinator, entry)
+        assert number.extra_state_attributes["zero_is_off"] is False
+
+        await number.async_set_native_value(0)
+        assert params(fake) == [(0x0009, 0)]  # pilot command, no power-off
+        assert coordinator.data.get("state") == STATE_ON
+
+        await number.async_set_native_value(25)
+        assert params(fake)[-1] == (0x0009, 25)
+
+    run(tmp_path, scenario, state=STATE_ON, flame=0x32)
+
+
+def test_pilot_mode_zero_while_off_is_a_noop(tmp_path):
+    """Pilot mode never ignites via flame height 0 %."""
+
+    async def scenario(fake, coordinator):
+        number = FaberFlameHeightNumber(coordinator, _entry({"zero_is_off": False}))
+        await number.async_set_native_value(0)
+        assert params(fake) == []  # fireplace stays off, nothing sent
+
+    run(tmp_path, scenario)  # fake default state: off
+
+
+def test_pilot_mode_zero_during_ignition_settles_on_pilot(tmp_path):
+    async def scenario(fake, coordinator):
+        entry = _entry(options={"zero_is_off": False})
+        number = FaberFlameHeightNumber(coordinator, entry)
+        switch = FaberPowerSwitch(coordinator, _entry())
+        fake.apply_power = False
+        await switch.async_turn_on()
+        assert coordinator.data.get("state") == STATE_IGNITING
+
+        await number.async_set_native_value(0)  # pending pilot for after ignition
+
+        fake.state = STATE_ON  # ignition finished
+        await refresh(coordinator)
+        assert (0x0009, 0) in params(fake)
+        assert coordinator.data.get("state") == STATE_ON
+
+    run(tmp_path, scenario)
+
+
 def test_new_setting_is_held_until_the_controller_confirms(tmp_path):
     """01.11.2026: 100 % -> 75 % showed 100 % again until the controller caught up."""
 
