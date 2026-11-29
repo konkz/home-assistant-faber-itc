@@ -1,13 +1,10 @@
-[English description below](#english)
+[English description below](#-faber-itc-for-home-assistant-1)
 
-<a id="deutsch"></a>
-# <img src="https://raw.githubusercontent.com/konkz/home-assistant-faber-itc/main/icon.png" width="32" height="32" align="center"> Faber ITC / e-MatriX für Home Assistant
+# <img src="https://raw.githubusercontent.com/konkz/home-assistant-faber-itc/main/icon.png" width="32" height="32" align="center"> Faber ITC for Home Assistant
 
 Steuere deinen Faber Kamin **komplett lokal** über Home Assistant – schnell, zuverlässig und ohne Cloud. Die Integration verbindet sich direkt über TCP (Port 58779) mit dem ITC-Controller im Netzwerk.
 
-**Kompatibel mit:**
-- 🔥 **Faber Gaskamine** mit ITC-Steuerung
-- ⚡ **Faber e-MatriX Elektrokamine** – von der Community bestätigt ([#1](https://github.com/konkz/home-assistant-faber-itc/issues/1), danke @daan04)
+Kompatibel mit allen Kaminen mit der **Faber ITC-Steuereinheit** – das sind **Gaskamine** (z. B. Faber Aspect Premium) ebenso wie die **e-MatriX-Elektrokamine** (von der Community bestätigt ([#1](https://github.com/konkz/home-assistant-faber-itc/issues/1), danke @daan04):
 
 ---
 
@@ -24,12 +21,19 @@ Steuere deinen Faber Kamin **komplett lokal** über Home Assistant – schnell, 
 
 ### 📦 Installation
 
-**Home Assistant Marketplace (empfohlen):** Der Marketplace ist der Nachfolger von HACS. Füge dort als benutzerdefiniertes Repository hinzu:
+**Home Assistant Marketplace** (ab Home Assistant 2026.11; ersetzt HACS): Das Repo ist nicht im Katalog, daher einmalig als eigenes Repository hinzufügen:
+
+1. **Einstellungen → Marketplace** öffnen (nur für Administratoren; beim ersten Hinzufügen richtet HA eine rein lesende GitHub-Verbindung ein).
+2. Oben rechts **„Aus Link hinzufügen“** wählen.
+3. GitHub-Link eintragen:
 
 ```
 https://github.com/konkz/home-assistant-faber-itc
 ```
-Kategorie: **Integration** → installieren → Home Assistant neu starten.
+4. **Hinzufügen** – der Typ (Integration) wird automatisch erkannt; falls gefragt wird, **Integration** wählen.
+5. Repository öffnen → **Installieren**. Falls ein Neustart nötig ist, meldet sich Home Assistant (der Repairs-Hinweis kann den Neustart direkt ausführen).
+
+**Ältere Home-Assistant-Versionen (bis 2026.10):** weiterhin HACS nutzen – drei Punkte → „Benutzerdefinierte Repositories“ → URL oben eintragen, Kategorie **Integration** → installieren → Home Assistant neu starten.
 
 **Manuell:** Ordner `custom_components/faber_itc` in dein HA-Verzeichnis kopieren und neu starten.
 
@@ -255,14 +259,11 @@ Kamine sind sicherheitsrelevante Geräte. Diese Integration basiert auf Reverse-
 
 ---
 
-<a id="english"></a>
-# <img src="https://raw.githubusercontent.com/konkz/home-assistant-faber-itc/main/icon.png" width="32" height="32" align="center"> Faber ITC / e-MatriX for Home Assistant
+# <img src="https://raw.githubusercontent.com/konkz/home-assistant-faber-itc/main/icon.png" width="32" height="32" align="center"> Faber ITC for Home Assistant
 
 Control your Faber fireplace **fully locally** via Home Assistant – fast, reliable, no cloud. The integration talks directly to the ITC controller via TCP (port 58779).
 
-**Compatible with:**
-- 🔥 **Faber gas fireplaces** with ITC control
-- ⚡ **Faber e-MatriX electric fireplaces** – confirmed by the community ([#1](https://github.com/konkz/home-assistant-faber-itc/issues/1), thanks @daan04)
+Compatible with every fireplace using the **Faber ITC control unit** – that includes **gas fireplaces** (e.g. the Faber Aspect Premium) as well as **e-MatriX electric fireplaces** (confirmed by the community ([#1](https://github.com/konkz/home-assistant-faber-itc/issues/1), thanks @daan04):
 
 ---
 
@@ -279,12 +280,19 @@ Control your Faber fireplace **fully locally** via Home Assistant – fast, reli
 
 ### 📦 Installation
 
-**Home Assistant Marketplace (recommended):** the Marketplace is the successor of HACS. Add the repo as a custom repository:
+**Home Assistant Marketplace** (Home Assistant 2026.11+; replaces HACS): the repo is not in the catalog, so add it once as a custom repository:
+
+1. Open **Settings → Marketplace** (admins only; the first time, HA sets up a read-only GitHub connection).
+2. Select **Add from link** in the upper-right corner.
+3. Enter the GitHub link:
 
 ```
 https://github.com/konkz/home-assistant-faber-itc
 ```
-Category: **Integration** → download → restart Home Assistant.
+4. Select **Add** – the type (integration) is detected automatically; if asked, choose **Integration**.
+5. Open the repository → **Install**. If a restart is needed, Home Assistant will tell you (the repair can restart it for you).
+
+**Older Home Assistant versions (up to 2026.10):** keep using HACS – three-dots menu → "Custom repositories" → enter the URL above, category **Integration** → download → restart Home Assistant.
 
 **Manual:** copy the `custom_components/faber_itc` folder into your HA directory and restart.
 
