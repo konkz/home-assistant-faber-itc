@@ -15,7 +15,7 @@ from .client import FaberITCClient
 from .discovery import async_discover_devices
 
 class FaberITCConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    VERSION = 1
+    VERSION = 2
 
     @staticmethod
     @callback

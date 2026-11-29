@@ -120,6 +120,58 @@ def test_flame_height_ignites_then_sets_level_and_zero_is_off(tmp_path):
     run(tmp_path, scenario)
 
 
+def test_ignition_reasserts_height_and_width(tmp_path):
+    """After ignition the controller may drop commands and use its default:
+    height/width are re-sent until taken over (at most twice)."""
+
+    async def scenario(fake, coordinator):
+        # real-world ignition: power accepted, but height/width fall back
+        # to the controller default (100 %, wide) right after ignition
+        fake.apply_power = False   # state transitions driven manually
+        fake.apply_settings = False
+        number = FaberFlameHeightNumber(coordinator, _entry())
+        switch = FaberPowerSwitch(coordinator, _entry())
+
+        await switch.async_turn_on()  # remembers width (narrow, 0x32)
+        await number.async_set_native_value(25)  # queued for after ignition
+
+        fake.state = STATE_IGNITING  # ignition in progress
+        await refresh(coordinator)
+
+        fake.state = STATE_ON  # ignition finished
+        await refresh(coordinator)
+        # the fake answers instantly, so all three sends land within this
+        # refresh: initial pending send + 2 re-asserts (controller didn't
+        # take the values over)
+        assert params(fake).count((0x0009, 25)) == 3
+        assert coordinator._reassert is None  # gave up after two attempts
+        await asyncio.sleep(0.8)  # let the re-assert tasks finish their sends
+        assert params(fake).count((0x0005, 0)) == 2
+
+    run(tmp_path, scenario, state=0, flame=100, width=0x32)
+
+
+def test_width_change_reasserts_height(tmp_path):
+    """The controller couples width changes to 100 % height; the wanted
+    height is sent again right after the width command."""
+
+    async def scenario(fake, coordinator):
+        select = FaberFlameWidthSelect(coordinator, _entry())
+        await select.async_select_option("wide")
+        assert params(fake)[-2] == (0x0006, 0)  # wide
+        assert params(fake)[-1] == (0x0009, 25)  # wanted height re-sent
+
+        await number_set(coordinator, _entry(), 25)
+        assert params(fake)[-1] == (0x0009, 25)
+
+    run(tmp_path, scenario, state=STATE_ON, flame=0x19, width=0x32)
+
+
+async def number_set(coordinator, entry, value):
+    number = FaberFlameHeightNumber(coordinator, entry)
+    await number.async_set_native_value(value)
+
+
 def test_pilot_mode_zero_keeps_fireplace_on(tmp_path):
     """zero_is_off=False: 0 % sends the pilot flame, the fireplace stays on."""
 
@@ -223,7 +275,9 @@ def test_width_select(tmp_path):
         assert select.current_option == "wide"
         await select.async_select_option("narrow")
         await refresh(coordinator)
-        assert params(fake) == [(0x0005, 0)]
+        # narrow command + wanted height (the controller couples width
+        # changes to 100 % height, we re-send the wanted height)
+        assert params(fake) == [(0x0005, 0), (0x0009, 50)]
         assert select.current_option == "narrow"
 
         fake.state = 0

@@ -5,7 +5,13 @@ import time
 
 from homeassistant.core import callback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-from .const import STATE_IGNITING, STATE_OFF, STATE_ON, STATE_SHUTTING_DOWN
+from .const import (
+    STATE_IGNITING,
+    STATE_OFF,
+    STATE_ON,
+    STATE_SHUTTING_DOWN,
+    WIDTH_WIDE,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,6 +47,8 @@ class FaberITCUpdateCoordinator(DataUpdateCoordinator):
         self._power_target = None  # STATE_ON / STATE_OFF while switching
         self._power_deadline = 0.0
         self.pending_flame = None  # flame height to set once ignited
+        self.pending_width = None  # flame width to re-assert after ignition
+        self._reassert = None  # state of the post-ignition re-assert
         self._expected = {}  # data key -> (requested value, deadline)
         
         # Register callback for event-driven updates from the client's read loop
@@ -49,6 +57,9 @@ class FaberITCUpdateCoordinator(DataUpdateCoordinator):
     @callback
     def _handle_client_update(self, data):
         """Handle status update from client read loop."""
+        # raw controller data first: this shows whether the requested
+        # settings were taken over (the overlay below would mask them)
+        self._check_reassert(data)
         self.async_set_updated_data(self._with_transition(data))
 
     @property
@@ -64,6 +75,10 @@ class FaberITCUpdateCoordinator(DataUpdateCoordinator):
         self._power_target = target
         self._power_deadline = time.monotonic() + POWER_TRANSITION_TIMEOUT
         self.pending_flame = flame if target == STATE_ON else None
+        # remember the current width so the ignition default can be reverted
+        self.pending_width = (
+            (self.data or {}).get("flame_width") if target == STATE_ON else None
+        )
 
     @callback
     def async_end_power(self):
@@ -87,6 +102,10 @@ class FaberITCUpdateCoordinator(DataUpdateCoordinator):
 
     def _with_transition(self, data):
         """Report the state the fireplace is heading to instead of the old one."""
+        return self._apply_transition(data)
+
+    def _apply_transition(self, data):
+        """Report the state the fireplace is heading to instead of the old one."""
         if data is None:
             return data
         if self._expected:
@@ -109,6 +128,17 @@ class FaberITCUpdateCoordinator(DataUpdateCoordinator):
                 self.async_expect("flame_height", flame)
                 data = dict(data, flame_height=flame)
                 self.hass.async_create_task(self._set_pending_flame(flame))
+            if reached and target == STATE_ON and self.pending_width is not None:
+                # some controllers drop the queued height/width commands right
+                # after ignition and fall back to their default (100 %, wide):
+                # re-send until taken over, at most twice
+                self._reassert = {
+                    "height": flame,
+                    "width": self.pending_width,
+                    "attempts": 0,
+                    "deadline": time.monotonic() + 90,
+                }
+                self.pending_width = None
             return data
         data = dict(data)
         data["state"] = STATE_IGNITING if target == STATE_ON else STATE_SHUTTING_DOWN
@@ -120,6 +150,43 @@ class FaberITCUpdateCoordinator(DataUpdateCoordinator):
         except Exception as err:
             self.async_forget("flame_height")
             _LOGGER.warning("Could not set the flame height after ignition: %s", err)
+
+    @callback
+    def _check_reassert(self, data):
+        """Re-send height/width while the controller hasn't taken them over."""
+        reassert = self._reassert
+        if reassert is None or self._power_target is not None:
+            return
+        height_match = (
+            reassert["height"] is None
+            or data.get("flame_height") == reassert["height"]
+        )
+        width_match = (
+            reassert["width"] is None
+            or data.get("flame_width") == reassert["width"]
+        )
+        if height_match and width_match:
+            self._reassert = None
+            return
+        if reassert["attempts"] >= 2 or time.monotonic() > reassert["deadline"]:
+            _LOGGER.debug(
+                "Controller did not take over the requested flame height/width"
+            )
+            self._reassert = None
+            return
+        reassert["attempts"] += 1
+        height, width = reassert["height"], reassert["width"]
+
+        async def _resend():
+            try:
+                if height is not None:
+                    await self.client.set_flame_height(height)
+                if width is not None:
+                    await self.client.set_flame_width(width >= WIDTH_WIDE)
+            except Exception as err:
+                _LOGGER.warning("Could not re-send the flame settings: %s", err)
+
+        self.hass.async_create_task(_resend())
 
     @callback
     def async_set_expected_state(self, updates: dict):

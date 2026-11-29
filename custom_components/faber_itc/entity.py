@@ -1,4 +1,6 @@
 """Shared base for Faber ITC entities."""
+import asyncio
+
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity import DeviceInfo
@@ -147,6 +149,8 @@ class FaberEntity(CoordinatorEntity):
         settings = [key for key in expected if key != "state"]
         for key in settings:
             self.coordinator.async_expect(key, expected[key])
+        if "flame_width" in expected:
+            self.coordinator.pending_width = expected["flame_width"]
         self.coordinator.async_set_expected_state(expected)
         try:
             await command()
@@ -157,3 +161,18 @@ class FaberEntity(CoordinatorEntity):
                 self.coordinator.async_set_updated_data(previous)
             raise HomeAssistantError(f"Faber ITC: command not sent ({err})") from err
         await self.coordinator.async_request_refresh()
+
+    async def _reassert_height_after_width(self):
+        """Re-send the wanted flame height after a width change.
+
+        The controller couples the two: switching narrow/wide resets the
+        flame height to 100 % on its own. Send the height the user wanted
+        right afterwards (width first, then height - the controller
+        processes commands in order).
+        """
+        height = (self.coordinator.data or {}).get("flame_height")
+        if height is None:
+            return
+        await asyncio.sleep(2)
+        self.coordinator.async_expect("flame_height", height)
+        await self._client.set_flame_height(height)

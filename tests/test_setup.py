@@ -34,6 +34,11 @@ class FakeConfigEntries:
     def async_get_known_entry(self, entry_id):
         return self._entries[entry_id]
 
+    def async_update_entry(self, entry, **kwargs):
+        # the real manager updates protected attrs internally; mirror that
+        for key, value in kwargs.items():
+            object.__setattr__(entry, key, value)
+
 
 def _entry(options=None):
     return ConfigEntry(
@@ -124,6 +129,57 @@ def test_setup_with_controller_loads(tmp_path, monkeypatch):
         finally:
             await hass.data[DOMAIN][entry.entry_id].client.disconnect()
             await fake.stop()
+
+    asyncio.run(scenario())
+
+
+def test_migrate_v1_disables_legacy_switches(tmp_path):
+    async def scenario():
+        import types
+        from homeassistant.helpers import entity_registry as er
+
+        import custom_components.faber_itc as integration
+
+        class StubRegistry:
+            def __init__(self, mapping):
+                self.mapping = mapping
+                self.entries = {
+                    entity_id: types.SimpleNamespace(disabled_by=None)
+                    for entity_id in mapping.values()
+                }
+                self.updates = []
+
+            def async_get_entity_id(self, domain, platform, unique_id):
+                return self.mapping.get(unique_id)
+
+            def async_get(self, entity_id):
+                return self.entries[entity_id]
+
+            def async_update_entity(self, entity_id, **kwargs):
+                self.updates.append((entity_id, kwargs.get("disabled_by")))
+                self.entries[entity_id].disabled_by = kwargs.get("disabled_by")
+
+        entry = _entry()
+        hass = await _hass(tmp_path)
+        stub = StubRegistry({
+            f"{entry.entry_id}_flame_level_2": "switch.flame_level_2",
+            f"{entry.entry_id}_mode_wide": "switch.wide",
+            f"{entry.entry_id}_power": "switch.power",
+        })
+        original_get = integration.er.async_get
+        integration.er.async_get = lambda hass_arg: stub
+        try:
+            assert await integration.async_migrate_entry(hass, entry) is True
+        finally:
+            integration.er.async_get = original_get
+
+        assert entry.version == 2
+        disabled = {entity_id for entity_id, _ in stub.updates}
+        assert disabled == {"switch.flame_level_2", "switch.wide"}
+        assert all(
+            disabled_by == er.RegistryEntryDisabler.INTEGRATION
+            for _, disabled_by in stub.updates
+        )
 
     asyncio.run(scenario())
 

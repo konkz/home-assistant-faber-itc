@@ -61,6 +61,16 @@ Gilt für die Flammenhöhen-Entität, Szenen und Automationen.
 
 ---
 
+### 📈 Hersteller-Verhalten
+Ein paar Eigenheiten des ITC-Controllers, die die Integration ausgleicht bzw. dokumentiert:
+
+- **Zünden:** Direkt nach dem Zünden übernimmt der Controller eingehende Befehle manchmal erst verspätet und fällt auf seine Werkseinstellung (100 %, breit) zurück. Die Integration sendet die gewählte Flammenhöhe und Breite deshalb nach dem Zünden automatisch erneut (bis zu 2-mal innerhalb von 90 Sekunden).
+- **Breite ändern:** Beim Wechsel zwischen schmal und breit stellt der Controller die Flammenhöhe selbst auf 100 %. Die Integration sendet danach automatisch die zuletzt gewählte Flammenhöhe. Ob „Breit + 25 %“ dauerhaft unterstützt wird, hängt vom Gerät ab.
+
+---
+
+### 🧩 Entitäten
+
 ### 🧩 Entitäten
 
 | Plattform | Entität(en) | Zweck |
@@ -336,6 +346,16 @@ Under **Settings > Devices & Services > Faber ITC > Configure**:
 Applies to the flame height entity, scenes and automations.
 
 ---
+
+### 📈 Manufacturer behavior
+A few quirks of the ITC controller that the integration works around / documents:
+
+- **Ignition:** Right after ignition the controller sometimes accepts commands late and falls back to its factory default (100 %, wide). The integration therefore automatically re-sends the chosen flame height and width after ignition (up to 2 times within 90 seconds).
+- **Width change:** Switching between narrow and wide makes the controller set the flame height to 100 % by itself. The integration automatically re-sends the last chosen flame height. Whether "wide + 25 %" is permanently supported depends on the device.
+
+---
+
+### 🧩 Entities
 
 ### 🧩 Entities
 

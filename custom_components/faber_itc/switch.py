@@ -163,6 +163,7 @@ class FaberBurnerModeSwitch(FaberBaseSwitch):
             {"flame_width": protocol_value},
             lambda: self._client.set_flame_width(self._wide),
         )
+        await self._reassert_height_after_width()
 
     async def async_turn_off(self, **kwargs):
         # Turning off a burner mode just re-sends the command for the current mode

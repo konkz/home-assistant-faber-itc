@@ -44,3 +44,4 @@ class FaberFlameWidthSelect(FaberEntity, SelectEntity):
             {"flame_width": WIDTH_WIDE if wide else WIDTH_NARROW},
             lambda: self._client.set_flame_width(wide),
         )
+        await self._reassert_height_after_width()
